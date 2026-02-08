@@ -1,0 +1,50 @@
+# TipMe TRUE Points — Cheater Regression Harness (Canonical Summary)
+
+Status: ✅ COMPLETE  
+Scope: TRUE points calculation, canonical function invariants, anti-fraud/sybil exploitation simulations  
+Goal: Prevent leaderboard/claim divergences and ensure cheating patterns are devalued, while preserving permissionless tipping.
+
+## Test Suite Delivered
+
+Total tests: **74**  
+Purpose: A permanent regression harness to detect any change that increases cheater profitability or violates Merkle/canonical doctrine.
+
+### Files Created
+
+| File | Tests | Purpose |
+|------|------:|---------|
+| backend/tests/_attack_utils.py | - | Helpers (mk_tip, efficiency, scenario builders) |
+| backend/tests/test_attack_simulations.py | 43 | Unit-level scoring engine attack scenarios |
+| backend/tests/test_canonical_true_points_attack.py | 18 | Canonical function invariants with mocked DB + sybil |
+| backend/tests/test_role_based_verification.py | 13 | Role-based verification (creator-only) + exclusions |
+| backend/tests/README_ATTACKS.md | - | How to run + doctrine |
+
+## Attack Scenarios Covered
+
+- **Self-tip attack** → rejected (0 points)
+- **Spam same creator** → crushed by uniqueness + frequency penalties
+- **Micro-split attack (same creator)** → worse than single tip
+- **Uniqueness farm (many creators)** → sublinear growth (sqrt limits + caps)
+- **Frequency gaming** → penalties trigger exactly at thresholds
+- **Bot behavior (>50 recipients)** → creator-side 50% quality penalty
+- **Whale attack** → quadratic discounting via sqrt
+- **Excluded address laundering** → 0 points, never appears in outputs
+- **Sybil attack** → penalized (e.g. 95% reduction) via post-engine scaling
+
+## Invariants Verified (Must Never Break)
+
+- ✅ Canonical mode passes **empty sybil_pairs** to engine
+- ✅ Sybil penalties apply **exactly once** (post-engine)
+- ✅ Verification is **creator-only** (tippers are permissionless)
+- ✅ Excluded/system/router addresses **never** appear in scoring outputs
+- ✅ Deterministic outputs given identical inputs
+- ✅ Score caps enforced where configured
+- ✅ Finalized epochs must read frozen claimProof/Merkle sources only (no post-lock recompute)
+
+## Run Tests
+
+```bash
+pytest -v \
+  backend/tests/test_attack_simulations.py \
+  backend/tests/test_canonical_true_points_attack.py \
+  backend/tests/test_role_based_verification.py
